@@ -532,6 +532,10 @@ def setup_advanced(vault, mcp_path, vpath, images, env_prefix):
     vdir, vpy = ecx_advanced.venv_dir(HOME), ecx_advanced.venv_python(HOME)
     created = bool(prev.get("venv_created"))
     if os.path.isfile(vpy):
+        if not DRY and subprocess.run([vpy, "-m", "pip", "--version"], capture_output=True).returncode != 0:
+            say("!", f"{vdir.replace(HOME, '~')} has no pip, so its packages can't be installed. Delete that folder, "
+                     "then re-run with --with-search advanced. Advanced search was skipped.")
+            return None
         say("=", f"{vdir.replace(HOME, '~')} exists, reused")
     else:
         creator = os.environ.get("ECX_VENV_PYTHON") or PY
